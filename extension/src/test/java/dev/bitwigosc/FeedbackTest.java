@@ -113,4 +113,12 @@ class FeedbackTest
 
       assertEquals(List.of(new Sent("/0/position", List.of("3.2"))), sent);
    }
+
+   @Test
+   void sendsTheKeyboardRangeAsText()
+   {
+      feedback.keyboardRange("C4–C6");
+
+      assertEquals(List.of(new Sent("/keyboard/range", List.of("C4–C6"))), sent);
+   }
 }

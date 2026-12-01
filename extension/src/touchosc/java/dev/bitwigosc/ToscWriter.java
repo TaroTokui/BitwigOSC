@@ -48,7 +48,8 @@ final class ToscWriter
       Kind.COLOR_BOX, "color-box.xml",
       Kind.BOX, "box.xml",
       Kind.LABEL, "label.xml",
-      Kind.TEXT_LABEL, "text-label.xml");
+      Kind.TEXT_LABEL, "text-label.xml",
+      Kind.KEY, "key.xml");
 
    private ToscWriter()
    {

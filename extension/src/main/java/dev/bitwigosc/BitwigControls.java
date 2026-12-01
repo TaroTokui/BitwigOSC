@@ -31,6 +31,7 @@ final class BitwigControls
    private final Transport transport;
    private final ClipLauncher launcher;
    private final Playhead playhead;
+   private final KeyboardPlayer keyboard;
 
    /** Bitwig の決まりで、バンクやトランスポートは init() の中でしか作れない。 */
    BitwigControls(final ControllerHost host)
@@ -43,6 +44,9 @@ final class BitwigControls
       transport = host.createTransport();
       launcher = new ClipLauncher(tracks, TRACK_COUNT, SCENE_COUNT);
       playhead = new Playhead(transport);
+      // ページ 3 の鍵盤は、Bitwig で選んでいるトラックで鳴らす(選び直すと付いていく)。センドもシーンも使わない。
+      keyboard = new KeyboardPlayer(
+         KeyboardPlayer.notesOf(host.createCursorTrack("BitwigOSC-keyboard", "Keyboard", 0, 0, true)));
    }
 
    void apply(final OscCommand command, final double value)
@@ -56,6 +60,7 @@ final class BitwigControls
          // トラックの音量と同じく、テイクオーバー設定を無視してすぐ変える。
          case MasterVolume m -> master.volume().setImmediately(OscArgs.clampUnit(value));
          case LauncherCommand c -> launcher.apply(c, value);
+         case KeyboardCommand k -> keyboard.apply(k, value);
       }
    }
 
@@ -120,6 +125,7 @@ final class BitwigControls
       master.volume().value().addValueObserver(value -> feedback.value(new MasterVolume(), value));
       launcher.observe(feedback);
       playhead.observe(feedback);
+      keyboard.observe(feedback);
    }
 
    /**
@@ -140,6 +146,15 @@ final class BitwigControls
       feedback.value(new MasterVolume(), master.volume().value().get());
       launcher.sendAll(feedback);
       playhead.sendAll();
+      // レイアウトを開き直すと、押していた鍵の「離した」は届かない。鳴りっぱなしにしないよう止める。
+      releaseKeys();
+      keyboard.sendAll(feedback);
+   }
+
+   /** ページ 3 で押したままの鍵の音をすべて止める。/sync のときと、拡張が止まるときに呼ぶ。 */
+   void releaseKeys()
+   {
+      keyboard.releaseAll();
    }
 
    private void sendColor(final int index, final Feedback feedback)

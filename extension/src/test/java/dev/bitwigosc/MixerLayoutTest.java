@@ -32,12 +32,11 @@ class MixerLayoutTest
    private final List<Control> mixer = pages.get(0).controls();
 
    @Test
-   void keepsThePagesOfThePreviousLayoutWithClipsOnTheSecond()
+   void keepsThePagesOfThePreviousLayoutWithClipsAndTheKeyboard()
    {
-      // ページの名前は ID の元なので変えない。タブの文字だけ「Clips」にする。
+      // ページの名前は ID の元なので変えない。タブの文字だけ「Clips」「Keyboard」にする。
       assertEquals(List.of("1", "2", "3"), pages.stream().map(Page::name).toList());
-      assertEquals(List.of("Controller", "Clips", "3"), pages.stream().map(Page::tabLabel).toList());
-      assertTrue(pages.get(2).controls().isEmpty());
+      assertEquals(List.of("Controller", "Clips", "Keyboard"), pages.stream().map(Page::tabLabel).toList());
    }
 
    @Test

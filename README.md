@@ -7,6 +7,7 @@ A Bitwig Studio controller extension that lets [TouchOSC](https://hexler.net/tou
 - A header on every page with play, stop, loop, the current bar.beat and a master volume fader at the right. Play and stop are white ▶ ■ on grey, and the play button turns Bitwig orange while Bitwig is playing
 - 8 tracks, one per row from top to bottom like Bitwig, each with mute / solo / arm and a horizontal volume fader. ▲ ▼ move the tracks one at a time, together with the Clips tab and the frame shown in Bitwig
 - A second tab, "Clips": an 8 × 8 clip launcher grid (tracks are rows, scenes are columns) with scene launch, track stop and one-step scrolling (▲ ▼ tracks, ◀ ▶ scenes). Clip state is shown by colour
+- A third tab, "Keyboard": a 2-octave keyboard (25 keys, velocity 100) that plays the track selected in Bitwig, for testing from the iPad. ◀ ▶ move the range by an octave, from C3–C5 at start
 - Changes made in Bitwig, and the track colours, are sent back to TouchOSC
 - Opening the layout fetches the current state from Bitwig
 
@@ -55,6 +56,9 @@ The extension restarts by itself when you change a port or the host.
 | `/clip/scrollUp`, `scrollDown`, `scrollLeft`, `scrollRight` | 1.0 | TouchOSC → Bitwig. Up / Down move the tracks by one, Left / Right move the scenes by one |
 | `/clip/{1-8}/{1-8}/colorR`, `colorG`, `colorB` | 0.0–1.0 | Bitwig → TouchOSC. Slot colour, dimmed when stopped, red when recording |
 | `/clip/{1-8}/colorR`, `colorG`, `colorB` | 0.0–1.0 | Bitwig → TouchOSC. Track colour of the clip grid |
+| `/keyboard/{1-25}/note` | 1.0 / 0.0 | TouchOSC → Bitwig. 1.0 starts, 0.0 stops a note on the selected track. Key 1 is the lowest C of the range |
+| `/keyboard/octaveDown`, `octaveUp` | 1.0 | TouchOSC → Bitwig. Moves the keyboard range by an octave |
+| `/keyboard/range` | string | Bitwig → TouchOSC. Current range, e.g. `C3–C5` (Bitwig names MIDI 60 C3) |
 
 Numbers under `/clip` and `/scene` are positions in the grid. The grid shares its tracks with the mixer, so scrolling up or down moves both pages.
 

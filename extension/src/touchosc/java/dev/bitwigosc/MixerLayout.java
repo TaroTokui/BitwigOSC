@@ -26,7 +26,9 @@ final class MixerLayout
       MOMENTARY_BUTTON,
       COLOR_BOX, BOX, LABEL,
       /** 文字を Bitwig から受けて出すラベル(ヘッダーの小節の表示)。触れない。 */
-      TEXT_LABEL
+      TEXT_LABEL,
+      /** ページ 3 の鍵。押している間だけオンのボタンで、枠を描かない(離しているときは下の箱の白と黒が見える)。 */
+      KEY
    }
 
    record Frame(int x, int y, int w, int h)
@@ -61,7 +63,7 @@ final class MixerLayout
       Optional<String> address()
       {
          final boolean sends = kind == Kind.FADER || kind == Kind.BUTTON || kind == Kind.PLAY_BUTTON
-            || kind == Kind.MOMENTARY_BUTTON;
+            || kind == Kind.MOMENTARY_BUTTON || kind == Kind.KEY;
          return sends ? Optional.of("/" + tag + "/" + oscName) : Optional.empty();
       }
    }
@@ -164,7 +166,7 @@ final class MixerLayout
       return new Layout(ROOT_SCRIPT, header(), List.of(
          new Page("1", "Controller", controllerPage()),
          new Page("2", "Clips", LauncherPage.controls()),
-         new Page("3", "3", List.of())));
+         new Page("3", "Keyboard", KeyboardPage.controls())));
    }
 
    private static List<Control> controllerPage()

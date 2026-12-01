@@ -61,8 +61,9 @@ class ToscWriterTest
       //          マスターの音量のフェーダー 1 と Master のラベル 1
       // ページ 1: ミキサーのスクロールのボタン 2 とラベル 2
       // ページ 2: 色の箱 64 + 列の色 8、ボタン 64 + 停止 8 + シーン 8 + スクロール 4、ラベル 8 + 8 + 4
-      assertEquals(Map.of("GROUP", 4, "PAGER", 1, "BOX", 10 + 72, "FADER", 8 + 1, "BUTTON", 29 + 84,
-         "LABEL", 7 + 20), counts);
+      // ページ 3: 鍵の下地 25、鍵 25 + オクターブ 2、◀ ▶ のラベル 2 と音域の表示 1
+      assertEquals(Map.of("GROUP", 4, "PAGER", 1, "BOX", 10 + 72 + 25, "FADER", 8 + 1, "BUTTON", 29 + 84 + 27,
+         "LABEL", 7 + 20 + 3), counts);
    }
 
    @Test
@@ -194,14 +195,18 @@ class ToscWriterTest
    @Test
    void leavesEmptyPagesWithoutChildren()
    {
-      final List<Element> pages = nodes.stream()
+      // 今のレイアウトには空のページがないので、空のページを持つレイアウトで確かめる。
+      final Control button = new Control(Kind.BUTTON, "only", "1", new Frame(0, 0, 10, 10),
+         MixerLayout.CLEAR, "mute", "");
+      final Layout layout = new Layout("", List.of(),
+         List.of(new Page("a", "A", List.of(button)), new Page("b", "B", List.of())));
+      final List<Element> pages = nodes(parse(ToscWriter.toXml(layout))).stream()
          .filter(n -> "GROUP".equals(n.getAttribute("type")) && "PAGER".equals(parentType(n)))
          .toList();
 
-      assertEquals(3, pages.size());
+      assertEquals(2, pages.size());
       assertTrue(child(pages.get(0), "children").isPresent());
-      assertTrue(child(pages.get(1), "children").isPresent());
-      assertFalse(child(pages.get(2), "children").isPresent());
+      assertFalse(child(pages.get(1), "children").isPresent());
    }
 
    @Test
@@ -257,6 +262,33 @@ class ToscWriterTest
       assertEquals(MixerLayout.PAGER_FRAME, frame(pager));
       nodes.stream().filter(n -> "PAGER".equals(parentType(n)))
          .forEach(page -> assertEquals(MixerLayout.PAGE_FRAME, frame(page), property(page, "name")));
+   }
+
+   @Test
+   void keysAreMomentaryButtonsWithoutAnOutline()
+   {
+      // 押している間だけ 1、離すと 0 を送る。枠を描かないので、離しているときは下地の白と黒だけが見える。
+      final Element key = node("key1");
+
+      assertEquals("BUTTON", key.getAttribute("type"));
+      assertEquals("0", property(key, "buttonType"));
+      assertEquals("0", property(key, "outline"));
+      assertEquals("1", property(key, "press"));
+      assertEquals("1", property(key, "release"));
+      assertEquals(List.of("/keyboard/1/note"), sentPaths(key));
+      final Element osc = descendants(key, "osc").get(0);
+      assertEquals("0", text(child(osc, "receive").orElseThrow()));
+   }
+
+   @Test
+   void showsTheKeyboardRangeInALabelThatListensForText()
+   {
+      final Element range = node("keyboardRange");
+
+      assertEquals("LABEL", range.getAttribute("type"));
+      assertEquals(List.of(KeyboardCommand.RANGE_ADDRESS), oscPaths(range));
+      assertEquals(List.of(), sentPaths(range));
+      assertEquals("C3–C5", defaultValue(range, "text"));
    }
 
    @Test

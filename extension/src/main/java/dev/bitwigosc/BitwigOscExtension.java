@@ -197,6 +197,9 @@ public class BitwigOscExtension extends ControllerExtension
    @Override
    public void exit()
    {
+      // 押したままの鍵があれば止める(止めないと、拡張がなくなったあとも鳴り続ける)。
+      if (controls != null)
+         controls.releaseKeys();
       getHost().println("BitwigOSC exited");
    }
 

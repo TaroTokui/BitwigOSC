@@ -7,6 +7,7 @@
 - 画面の上には、どのページでも再生、停止、ループ、今の小節.拍と、右端にマスターの音量のフェーダーが出ます。再生と停止は灰色の上に白い ▶ ■ で、再生中は再生のボタンが Bitwig の橙になります。
 - 8 本のトラックが Bitwig と同じく上から下に 1 行ずつ並び、mute / solo / arm と横向きの音量フェーダーを操作できます。▲ ▼ でトラックを 1 本ずつずらせます(Clips と同じ範囲で、Bitwig の枠も動きます)。
 - 2 枚目のタブ「Clips」で、8 × 8 のマス(行がトラック、列がシーン)からクリップを起動できます。シーンの起動、トラックの停止、範囲を 1 つずつずらすボタン(▲ ▼ はトラック、◀ ▶ はシーン)もあり、クリップの状態は色で見えます。
+- 3 枚目のタブ「Keyboard」は、iPad からテスト用に音を入れる 2 オクターブ(25 鍵、強さ 100)の鍵盤です。Bitwig で選んでいるトラックで鳴ります。◀ ▶ で 1 オクターブずつ動かせます(最初は C3–C5)。
 - Bitwig 側で変えた値とトラックの色は、TouchOSC に送り返します。
 - レイアウトを開くと、Bitwig の今の状態に揃います。
 
@@ -56,6 +57,9 @@ Bitwig Studio 6.1(Controller API 25)、Windows 11、iPad の TouchOSC で動作�
 | `/clip/scrollUp`・`scrollDown`・`scrollLeft`・`scrollRight` | 1.0 | TouchOSC → Bitwig。上下はトラック、左右はシーンの範囲を 1 つずらす |
 | `/clip/{1-8}/{1-8}/colorR`・`colorG`・`colorB` | 0.0〜1.0 | Bitwig → TouchOSC。マスの色。止まっていると暗く、録音中は赤 |
 | `/clip/{1-8}/colorR`・`colorG`・`colorB` | 0.0〜1.0 | Bitwig → TouchOSC。マスの範囲のトラックの色 |
+| `/keyboard/{1-25}/note` | 1.0 / 0.0 | TouchOSC → Bitwig。選んでいるトラックで 1.0 で鳴らし、0.0 で止める。1 は音域のいちばん下の C |
+| `/keyboard/octaveDown`・`octaveUp` | 1.0 | TouchOSC → Bitwig。鍵盤の音域を 1 オクターブずらす |
+| `/keyboard/range` | 文字 | Bitwig → TouchOSC。今の音域(例 `C3–C5`。Bitwig と同じく MIDI の 60 が C3) |
 
 `/clip`・`/scene` の番号はマスの範囲の中の位置です。トラックの範囲はミキサーと同じで、上下にずらすと両方のページが一緒に動きます。
 

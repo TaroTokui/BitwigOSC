@@ -13,10 +13,11 @@ import java.util.regex.Pattern;
  * ページ 1 のトラックを 1 本ずつずらす {@code /mixer/scrollUp}・{@code /mixer/scrollDown} は {@link MixerScroll}。
  * 再生を止める {@code /0/stop} は {@link TransportStop}。
  * ヘッダーのマスタートラックの音量 {@code /master/volume} は {@link MasterVolume}。
+ * ページ 3(鍵盤)の {@code /keyboard/...} は {@link KeyboardCommand}。
  */
 sealed interface OscCommand
    permits OscCommand.TrackCommand, OscCommand.TransportCommand, OscCommand.TransportStop, OscCommand.MixerScroll,
-   OscCommand.MasterVolume, LauncherCommand
+   OscCommand.MasterVolume, LauncherCommand, KeyboardCommand
 {
    /**
     * {@code /master/volume}。マスタートラックの音量(0〜1)。
@@ -175,6 +176,9 @@ sealed interface OscCommand
       final Optional<LauncherCommand> launcher = LauncherCommand.parse(address, trackCount, sceneCount);
       if (launcher.isPresent())
          return Optional.of(launcher.get());
+      final Optional<KeyboardCommand> keyboard = KeyboardCommand.parse(address);
+      if (keyboard.isPresent())
+         return Optional.of(keyboard.get());
       final Matcher scroll = MIXER_SCROLL.matcher(address);
       if (scroll.matches())
          return LauncherCommand.Direction.fromOscName(scroll.group(1)).map(MixerScroll::new);

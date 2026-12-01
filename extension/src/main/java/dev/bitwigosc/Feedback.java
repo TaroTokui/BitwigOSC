@@ -68,6 +68,12 @@ final class Feedback
       sender.send(OscCommand.POSITION_ADDRESS, label);
    }
 
+   /** ページ 3 の鍵盤の音域({@code C3–C5} など)。小節の表示と同じく文字で送る。 */
+   void keyboardRange(final String label)
+   {
+      sender.send(KeyboardCommand.RANGE_ADDRESS, label);
+   }
+
    private void color(final UnaryOperator<String> address, final boolean exists, final float red,
       final float green, final float blue)
    {
