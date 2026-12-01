@@ -139,12 +139,28 @@ class MixerLayoutTest
    }
 
    @Test
-   void headerSendsPlayStopAndLoopOnly()
+   void headerSendsPlayStopLoopAndTheMasterVolume()
    {
       // 小節の表示は受けるだけ。
       final List<String> sent = header.stream().map(Control::address).flatMap(Optional::stream).toList();
 
-      assertEquals(List.of("/0/playState", "/0/stop", "/0/loopEnabled"), sent);
+      assertEquals(List.of("/0/playState", "/0/stop", "/0/loopEnabled", "/master/volume"), sent);
+   }
+
+   @Test
+   void putsTheMasterVolumeAtTheRightOfTheHeader()
+   {
+      // 右端はページ 1 の音量のフェーダーとそろえる(x = 620)。左は小節の表示の 1 列あと。
+      final Map<String, Control> byName = byName(header);
+      final Frame master = new Frame(380, 3, 240, 34);
+
+      final Control fader = byName.get("masterVolume");
+      assertEquals(Kind.FADER, fader.kind());
+      assertEquals(master, fader.frame());
+      assertEquals(new OscCommand.MasterVolume().address(), fader.address().orElseThrow());
+      assertEquals(master, byName.get("masterVolumeLabel").frame());
+      assertEquals("Master", byName.get("masterVolumeLabel").text());
+      assertEquals(MixerLayout.CLEAR, byName.get("masterVolumeLabel").color());
    }
 
    @Test
@@ -204,6 +220,7 @@ class MixerLayoutTest
       assertTrue(names.indexOf("stopBackground") < names.indexOf("stop"));
       assertTrue(names.indexOf("stop") < names.indexOf("stopLabel"));
       assertTrue(names.indexOf("loopEnabled") < names.indexOf("loopLabel"));
+      assertTrue(names.indexOf("masterVolume") < names.indexOf("masterVolumeLabel"));
    }
 
    @Test

@@ -4,7 +4,7 @@
 
 A Bitwig Studio controller extension that lets [TouchOSC](https://hexler.net/touchosc) control Bitwig directly over OSC.
 
-- A header on every page with play, stop, loop and the current bar.beat. Play and stop are white ▶ ■ on grey, and the play button turns Bitwig orange while Bitwig is playing
+- A header on every page with play, stop, loop, the current bar.beat and a master volume fader at the right. Play and stop are white ▶ ■ on grey, and the play button turns Bitwig orange while Bitwig is playing
 - 8 tracks, one per row from top to bottom like Bitwig, each with mute / solo / arm and a horizontal volume fader. ▲ ▼ move the tracks one at a time, together with the Clips tab and the frame shown in Bitwig
 - A second tab, "Clips": an 8 × 8 clip launcher grid (tracks are rows, scenes are columns) with scene launch, track stop and one-step scrolling (▲ ▼ tracks, ◀ ▶ scenes). Clip state is shown by colour
 - Changes made in Bitwig, and the track colours, are sent back to TouchOSC
@@ -44,6 +44,7 @@ The extension restarts by itself when you change a port or the host.
 | `/{1-8}/mute`, `solo`, `arm`, `active` | 1.0 / 0.0 | Both ways |
 | `/0/playState`, `/0/loopEnabled` | 1.0 / 0.0 | Both ways |
 | `/0/stop` | 1.0 | TouchOSC → Bitwig. Stops playback |
+| `/master/volume` | 0.0–1.0 | Both ways. Master track volume |
 | `/0/position` | string | Bitwig → TouchOSC. Current bar.beat, e.g. `12.3` |
 | `/{1-8}/colorR`, `colorG`, `colorB` | 0.0–1.0 | Bitwig → TouchOSC. Black when there is no track |
 | `/sync` | – | TouchOSC → Bitwig. Sends back the whole state |

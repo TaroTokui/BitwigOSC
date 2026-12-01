@@ -1,11 +1,13 @@
 package dev.bitwigosc;
 
 import com.bitwig.extension.controller.api.ControllerHost;
+import com.bitwig.extension.controller.api.MasterTrack;
 import com.bitwig.extension.controller.api.SettableColorValue;
 import com.bitwig.extension.controller.api.Track;
 import com.bitwig.extension.controller.api.TrackBank;
 import com.bitwig.extension.controller.api.Transport;
 
+import dev.bitwigosc.OscCommand.MasterVolume;
 import dev.bitwigosc.OscCommand.MixerScroll;
 import dev.bitwigosc.OscCommand.TrackCommand;
 import dev.bitwigosc.OscCommand.TrackParam;
@@ -25,6 +27,7 @@ final class BitwigControls
    static final int SCENE_COUNT = 8;
 
    private final TrackBank tracks;
+   private final MasterTrack master;
    private final Transport transport;
    private final ClipLauncher launcher;
    private final Playhead playhead;
@@ -35,6 +38,8 @@ final class BitwigControls
       // FX トラックを除いた、ミキサーの上から順のトラック。ページ 1 とページ 2 で同じバンクを使う。
       // どちらの ▲ ▼ でも同じ 8 本がずれ、Bitwig のクリップランチャーの枠も一緒に動く。
       tracks = host.createMainTrackBank(TRACK_COUNT, 0, SCENE_COUNT);
+      // 音量だけを使うので、センドもシーンも持たない(0)。
+      master = host.createMasterTrack(0);
       transport = host.createTransport();
       launcher = new ClipLauncher(tracks, TRACK_COUNT, SCENE_COUNT);
       playhead = new Playhead(transport);
@@ -48,6 +53,8 @@ final class BitwigControls
          case TransportCommand t -> applyToTransport(t.param(), value);
          case TransportStop s -> stop(value);
          case MixerScroll s -> scroll(s, value);
+         // トラックの音量と同じく、テイクオーバー設定を無視してすぐ変える。
+         case MasterVolume m -> master.volume().setImmediately(OscArgs.clampUnit(value));
          case LauncherCommand c -> launcher.apply(c, value);
       }
    }
@@ -110,6 +117,7 @@ final class BitwigControls
       }
       for (final TransportParam param : TransportParam.values())
          observeTransport(new TransportCommand(param), feedback);
+      master.volume().value().addValueObserver(value -> feedback.value(new MasterVolume(), value));
       launcher.observe(feedback);
       playhead.observe(feedback);
    }
@@ -129,6 +137,7 @@ final class BitwigControls
       }
       for (final TransportParam param : TransportParam.values())
          sendTransport(new TransportCommand(param), feedback);
+      feedback.value(new MasterVolume(), master.volume().value().get());
       launcher.sendAll(feedback);
       playhead.sendAll();
    }

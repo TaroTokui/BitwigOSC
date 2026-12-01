@@ -4,7 +4,7 @@
 
 [TouchOSC](https://hexler.net/touchosc) から Bitwig Studio を、OSC で直接操作するための Bitwig の拡張です。
 
-- 画面の上には、どのページでも再生、停止、ループ、今の小節.拍が出ます。再生と停止は灰色の上に白い ▶ ■ で、再生中は再生のボタンが Bitwig の橙になります。
+- 画面の上には、どのページでも再生、停止、ループ、今の小節.拍と、右端にマスターの音量のフェーダーが出ます。再生と停止は灰色の上に白い ▶ ■ で、再生中は再生のボタンが Bitwig の橙になります。
 - 8 本のトラックが Bitwig と同じく上から下に 1 行ずつ並び、mute / solo / arm と横向きの音量フェーダーを操作できます。▲ ▼ でトラックを 1 本ずつずらせます(Clips と同じ範囲で、Bitwig の枠も動きます)。
 - 2 枚目のタブ「Clips」で、8 × 8 のマス(行がトラック、列がシーン)からクリップを起動できます。シーンの起動、トラックの停止、範囲を 1 つずつずらすボタン(▲ ▼ はトラック、◀ ▶ はシーン)もあり、クリップの状態は色で見えます。
 - Bitwig 側で変えた値とトラックの色は、TouchOSC に送り返します。
@@ -45,6 +45,7 @@ Bitwig Studio 6.1(Controller API 25)、Windows 11、iPad の TouchOSC で動作�
 | `/{1-8}/mute`・`solo`・`arm`・`active` | 1.0 / 0.0 | 両方向 |
 | `/0/playState`、`/0/loopEnabled` | 1.0 / 0.0 | 両方向 |
 | `/0/stop` | 1.0 | TouchOSC → Bitwig。再生を止める |
+| `/master/volume` | 0.0〜1.0 | 両方向。マスタートラックの音量 |
 | `/0/position` | 文字 | Bitwig → TouchOSC。今の小節.拍(例 `12.3`) |
 | `/{1-8}/colorR`・`colorG`・`colorB` | 0.0〜1.0 | Bitwig → TouchOSC。トラックがない位置は黒 |
 | `/sync` | なし | TouchOSC → Bitwig。今の状態を全部送り返す |

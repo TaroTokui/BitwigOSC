@@ -12,11 +12,25 @@ import java.util.regex.Pattern;
  * ページ 2(クリップ)の {@code /clip/...}・{@code /scene/...} は {@link LauncherCommand}。
  * ページ 1 のトラックを 1 本ずつずらす {@code /mixer/scrollUp}・{@code /mixer/scrollDown} は {@link MixerScroll}。
  * 再生を止める {@code /0/stop} は {@link TransportStop}。
+ * ヘッダーのマスタートラックの音量 {@code /master/volume} は {@link MasterVolume}。
  */
 sealed interface OscCommand
    permits OscCommand.TrackCommand, OscCommand.TransportCommand, OscCommand.TransportStop, OscCommand.MixerScroll,
-   LauncherCommand
+   OscCommand.MasterVolume, LauncherCommand
 {
+   /**
+    * {@code /master/volume}。マスタートラックの音量(0〜1)。
+    * マスタートラックはバンクの外にあるので、トラックの番号ではなく {@link #MASTER_PREFIX} で送る。
+    */
+   record MasterVolume() implements OscCommand
+   {
+      @Override
+      public String address()
+      {
+         return "/" + MASTER_PREFIX + "/" + MASTER_VOLUME_NAME;
+      }
+   }
+
    /** {@code index} はバンクの中の位置(0 始まり)。アドレスの番号から 1 を引いたもの。 */
    record TrackCommand(int index, TrackParam param) implements OscCommand
    {
@@ -136,6 +150,10 @@ sealed interface OscCommand
    /** ページ 1 のスクロールのボタンの tag。 */
    String MIXER_PREFIX = "mixer";
 
+   /** ヘッダーのマスターの音量のフェーダーの tag と、送る名前。{@code /master/volume}。 */
+   String MASTER_PREFIX = "master";
+   String MASTER_VOLUME_NAME = TrackParam.VOLUME.oscName();
+
    /**
     * TouchOSC がレイアウトを開いたときに送るアドレス(レイアウトのスクリプトが送る)。操作ではないので {@link #parse} は受けない。
     * 拡張はこれを受けたら、今の状態を全部送り返す。Bitwig を先に起動していても、開いた時点の色や音量が揃う。
@@ -160,6 +178,8 @@ sealed interface OscCommand
       final Matcher scroll = MIXER_SCROLL.matcher(address);
       if (scroll.matches())
          return LauncherCommand.Direction.fromOscName(scroll.group(1)).map(MixerScroll::new);
+      if (address.equals(new MasterVolume().address()))
+         return Optional.of(new MasterVolume());
       final Matcher m = ADDRESS.matcher(address);
       if (!m.matches())
          return Optional.empty();

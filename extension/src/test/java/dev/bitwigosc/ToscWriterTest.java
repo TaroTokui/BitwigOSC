@@ -57,11 +57,12 @@ class ToscWriterTest
       final Map<String, Integer> counts = new TreeMap<>();
       nodes.forEach(n -> counts.merge(n.getAttribute("type"), 1, Integer::sum));
 
-      // ヘッダー: 再生の下地 1、再生とループ 2、Loop と小節の表示 2(以前はページ 1 の右にあった)
+      // ヘッダー: 再生の下地 1、再生とループ 2、Loop と小節の表示 2(以前はページ 1 の右にあった)、
+      //          マスターの音量のフェーダー 1 と Master のラベル 1
       // ページ 1: ミキサーのスクロールのボタン 2 とラベル 2
       // ページ 2: 色の箱 64 + 列の色 8、ボタン 64 + 停止 8 + シーン 8 + スクロール 4、ラベル 8 + 8 + 4
-      assertEquals(Map.of("GROUP", 4, "PAGER", 1, "BOX", 10 + 72, "FADER", 8, "BUTTON", 29 + 84, "LABEL", 6 + 20),
-         counts);
+      assertEquals(Map.of("GROUP", 4, "PAGER", 1, "BOX", 10 + 72, "FADER", 8 + 1, "BUTTON", 29 + 84,
+         "LABEL", 7 + 20), counts);
    }
 
    @Test

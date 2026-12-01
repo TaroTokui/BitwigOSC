@@ -105,6 +105,8 @@ final class MixerLayout
    private static final int SCREEN_WIDTH = 640;
    private static final int SCREEN_HEIGHT = 480;
    private static final int HEADER_HEIGHT = 40;
+   /** 右端の余白。ページ 1 の音量のフェーダーもヘッダーのマスターの音量も、x = 620 で終わる。 */
+   private static final int RIGHT_MARGIN = 20;
    /** タブの帯の高さ。pager.xml の tabbarSize と同じにする。 */
    private static final int TAB_BAR_HEIGHT = 40;
    /** ページを切り替える入れ物。ヘッダーの下。 */
@@ -227,7 +229,7 @@ final class MixerLayout
    }
 
    /**
-    * 画面の上の、どのページにも出る部品。再生・停止・ループ・小節.拍の表示を左から並べる
+    * 画面の上の、どのページにも出る部品。再生・停止・ループ・小節.拍の表示を左から並べ、右端にマスターの音量を置く
     * (再生は ▲ の列、停止は 1 列ぶん、ループと小節の表示は 2 列ぶんの幅)。
     * 後ろの部品ほど上に描かれるので、下地はボタンの前、文字はボタンの後に置く。
     */
@@ -252,6 +254,11 @@ final class MixerLayout
       controls.add(new Control(Kind.LABEL, "loopLabel", tag, loop, CLEAR, "", "Loop"));
       controls.add(new Control(Kind.TEXT_LABEL, OscCommand.POSITION_NAME, tag,
          new Frame(COLUMN_X + 3 * COLUMN_STEP, y, wide, h), CLEAR, OscCommand.POSITION_NAME, "1.1"));
+      // マスターの音量: 小節の表示の 1 列あとから、右端はページ 1 の音量のフェーダーとそろえる。
+      final int masterX = COLUMN_X + 5 * COLUMN_STEP;
+      final Frame master = new Frame(masterX, y, SCREEN_WIDTH - RIGHT_MARGIN - masterX, h);
+      controls.addAll(labeled(Kind.FADER, "masterVolume", OscCommand.MASTER_PREFIX, OscCommand.MASTER_VOLUME_NAME,
+         master, VOLUME, "Master"));
       return List.copyOf(controls);
    }
 

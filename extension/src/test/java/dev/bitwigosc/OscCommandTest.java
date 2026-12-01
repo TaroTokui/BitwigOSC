@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import dev.bitwigosc.LauncherCommand.Direction;
+import dev.bitwigosc.OscCommand.MasterVolume;
 import dev.bitwigosc.OscCommand.MixerScroll;
 import dev.bitwigosc.OscCommand.TrackCommand;
 import dev.bitwigosc.OscCommand.TrackParam;
@@ -134,6 +135,23 @@ class OscCommandTest
       }
       final OscCommand stop = new TransportStop();
       assertEquals(Optional.of(stop), OscCommand.parse(stop.address(), TRACKS, SCENES));
+      final OscCommand master = new MasterVolume();
+      assertEquals(Optional.of(master), OscCommand.parse(master.address(), TRACKS, SCENES));
+   }
+
+   @Test
+   void readsTheMasterVolume()
+   {
+      // マスタートラックはバンクの外にあるので、トラックの番号ではなく master で送る。
+      assertEquals(Optional.of(new MasterVolume()), OscCommand.parse("/master/volume", TRACKS, SCENES));
+      assertEquals("/master/volume", new MasterVolume().address());
+   }
+
+   @ParameterizedTest
+   @ValueSource(strings = { "/master/pan", "/master/mute", "/master/1/volume", "/master/volume/", "/master" })
+   void ignoresMasterAddressesOtherThanTheVolume(final String address)
+   {
+      assertTrue(OscCommand.parse(address, TRACKS, SCENES).isEmpty(), address);
    }
 
    @Test
